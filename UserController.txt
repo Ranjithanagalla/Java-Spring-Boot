@@ -1,0 +1,70 @@
+package com.maven.springboot.Controller;
+
+import java.util.List;
+
+//import org.hibernate.mapping.List;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.maven.springboot.Demo.User;
+import com.maven.springboot.Repository.Userrepository;
+
+
+@RestController
+@RequestMapping("/user")
+public class Usercontroller {
+	@Autowired
+	private Userrepository userrepo;
+	
+	@GetMapping
+	public List<User>getallUsers() {
+		return userrepo.findAll();
+	
+	}
+	@PostMapping
+	public User addUser(@RequestBody User user) {
+		return userrepo.save(user);
+	}
+    @PutMapping("/{id}")
+	public User updateUser(@PathVariable Long id , @RequestBody User details) {
+		User user = userrepo.findById(id)
+				.orElseThrow(() -> new RuntimeException("user not found with id"+id));
+						user.setAge(details.getAge());
+		                user.setName(details.getName());
+						
+						
+				
+		        return userrepo.save(user);
+	}
+	@DeleteMapping("/delete-name/{name}")
+	public String deleteUser( @PathVariable String name) {
+		
+		//String name= details.getName();
+		long count =userrepo.deleteByName(name);
+		if(count > 0) {
+			return "User deleted  " +count+ "with the name "+name;
+		}else {
+			return "User not deleted with " +count+ " name not found "+name;
+		}
+	}
+	@PatchMapping("/{id}")
+	public User partialUser(@PathVariable Long id, @RequestBody User details) {
+		User user = userrepo.findById(id)
+				.orElseThrow(() -> new RuntimeException("user not found with this id"+id));
+		if(details.getName()!=null) {
+			user.setName(details.getName());
+		}
+		if(details.getAge()!=0) {
+			user.setAge(details.getAge());
+		}
+		return userrepo.save(user);
+	}
+}

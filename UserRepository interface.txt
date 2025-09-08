@@ -1,0 +1,14 @@
+package com.maven.springboot.Repository;
+
+import javax.transaction.Transactional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import com.maven.springboot.Demo.User;
+@Repository
+public interface Userrepository extends JpaRepository<User,Long>{
+	@Transactional
+	long deleteByName(String name);
+
+}
